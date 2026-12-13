@@ -333,7 +333,7 @@ function init() {
   steps.forEach((step) => {
     const go = async () => { running++; try { await step.run(); } finally { running--; } };
     if (step.trigger.classList.contains('hero')) go();
-    else ScrollTrigger.create({ trigger: step.trigger, start: 'top 88%', once: true, onEnter: go });
+    else ScrollTrigger.create({ trigger: step.trigger, start: 'top 76%', once: true, onEnter: go });
   });
 
   // fonts change sizes after load, so let the scroll positions settle again
