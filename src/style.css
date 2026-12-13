@@ -49,7 +49,7 @@ h1.big{margin:0;font-weight:700;font-size:76px;line-height:1.02;color:var(--ink-
 .tape-l{left:34px;transform:rotate(-6deg)} .tape-r{right:30px;transform:rotate(5deg)}
 
 /* connectors */
-.connector{display:flex;align-items:center;gap:16px;margin:88px 0 20px;font-size:31px;color:var(--ink-deep);min-height:96px}
+.connector{display:flex;align-items:center;gap:16px;margin:150px 0 36px;font-size:31px;color:var(--ink-deep);min-height:96px}
 .connector.left{margin-left:12%} .connector.right{justify-content:flex-end;margin-right:12%}
 .ink path,.ladder path,.spin path{fill:none;stroke:var(--ink);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .check path{stroke:var(--green);stroke-width:3}
@@ -200,7 +200,7 @@ h2{margin:0;font-weight:700;font-size:58px;line-height:1.05;color:var(--ink-deep
   .music{margin-left:0}
   .panels{flex-direction:column;gap:28px}
   .panel-arrow{display:none}
-  .connector{margin:56px 0 12px;min-height:80px}
+  .connector{margin:90px 0 20px;min-height:80px}
   .paper{padding:22px 18px 26px}
   .todo li{display:grid;grid-template-columns:34px 1fr 30px;column-gap:12px;row-gap:0;min-height:0;padding:8px 0}
   .num{width:32px;height:32px;flex-basis:32px;font-size:20px}
