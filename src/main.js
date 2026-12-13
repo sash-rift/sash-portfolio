@@ -26,10 +26,13 @@ const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 */
 
 /* ---------- pacing: when sections pile up behind a fast scroller, everything speeds up ---------- */
-let running = 0;
+let current = 0; // the section now playing
+let furthest = 0; // the furthest section the reader has reached
 const penQueue = [];
 let penBusy = false;
-const pace = () => (running > 1 || penQueue.length > 0 ? 0.5 : 1);
+let pushing = false; // the reader is trying to scroll on while a held section plays
+let skipUntil = -1; // a nav click jumps ahead: everything up to its target plays fast and nothing holds
+const pace = () => (current < skipUntil ? 0.06 : furthest > current || pushing ? 0.45 : 1);
 const beat = () => wait(0.15 * pace());
 
 /* ---------- the pen that rides the tip of whatever is being written ---------- */
@@ -156,13 +159,33 @@ const sections = {
   },
 
   async 'rabbit-holes'(s) {
-    // the list arrives; crossing it off is driven by scrolling (see pins)
     const paper = s.querySelector('.paper');
     await reached(paper);
     settle(paper, -0.4);
-    await wait(0.3 * pace());
-    for (const li of $$('.todo li', s)) { gsap.to(li, { opacity: 1, duration: 0.25 * pace() }); await wait(0.07 * pace()); }
+    await wait(0.35 * pace());
+    const rows = $$('.todo li', s);
+    for (const li of rows) {
+      await reached(li, 'top 95%');
+      gsap.to(li, { opacity: 1, duration: 0.25 * pace() });
+      await wait(0.09 * pace());
+    }
     await printed($$('.music', s));
+    await wait(0.3 * pace());
+    // then the pen goes back over it: cross off, tick, note what it became
+    for (const li of rows) {
+      const item = li.querySelector('.item .t') || li.querySelector('.item');
+      const became = li.querySelector('.became');
+      if (li.hasAttribute('data-done')) {
+        annotate(item, { type: 'strike-through', color: INK, strokeWidth: 2.4, animationDuration: 220 * pace(), iterations: 1, multiline: true }).show();
+        await wait(0.2 * pace());
+        await drawPaths($$('.check path', li), 0.15);
+      } else if (li.hasAttribute('data-nope')) {
+        annotate(item, { type: 'crossed-off', color: INK, strokeWidth: 2.2, animationDuration: 420 * pace(), iterations: 2 }).show();
+        await wait(0.4 * pace());
+      }
+      gsap.to(became, { opacity: 1, x: 0, duration: 0.3 * pace() });
+      await wait(0.06 * pace());
+    }
   },
 
   async workbench(s) {
@@ -176,12 +199,30 @@ const sections = {
   },
 
   async ladder(s) {
-    if (!wide()) return ladderByTime(s);
-    await printed($$(':scope > [data-fade]', s));
+    await ladderByTime(s);
   },
 
   async 'building-now'(s) {
     await printed($$('.dyn-text [data-fade]', s));
+    const svg = $$('.diagram', s).find((d) => d.getBoundingClientRect().width > 0);
+    if (!svg) return;
+    await reached(svg);
+    const caps = $$('.dyn-cap span', s);
+    const layer = async (cls, i) => {
+      const g = svg.querySelector(cls);
+      const all = $$(':scope > path', g);
+      const soft = all.filter((p) => p.classList.contains('flow-dot') || (cls === '.d-assay' && p === all[0]));
+      if (i > 0) gsap.to(caps[i - 1], { opacity: 0, y: -8, duration: 0.25 });
+      gsap.to(caps[i], { opacity: 1, y: 0, duration: 0.35, delay: 0.1 });
+      for (const p of all.filter((x) => !soft.includes(x))) await drawPaths([p], 0.2);
+      soft.forEach((p) => p.classList.add('live'));
+      gsap.to(soft, { opacity: 1, duration: 0.4 * pace(), stagger: 0.08 });
+      gsap.to(g.querySelector('.d-text'), { opacity: 1, duration: 0.35 * pace() });
+      await wait(1.1 * pace());
+    };
+    await layer('.d-dyn', 0);
+    await layer('.d-gantry', 1);
+    await layer('.d-assay', 2);
   },
 
   async dispatch(s) {
@@ -229,125 +270,43 @@ async function ladderByTime(s) {
     show(panel.querySelector('.pg'), 0.3);
     await write(panel.querySelector('h3[data-write]'));
     for (const p of $$('p', panel)) { show(p); await wait(0.12 * pace()); }
+    const arrow = panel.nextElementSibling;
+    if (arrow?.classList.contains('panel-arrow')) { await wait(0.15 * pace()); await drawPaths($$('path', arrow), 0.4); }
   }
   await printed($$(':scope > [data-fade]', s));
 }
 
-/* ---------- pinned sections: scrolling steps them forward, scrolling back steps them back ---------- */
+/* ---------- held sections: the whole section stays in view until it has finished ---------- */
+const HELD = ['rabbit-holes', 'ladder', 'building-now'];
 const wide = () => window.matchMedia('(min-width: 761px)').matches;
-
-// a step is { play, undo }. The pin holds the target still for `distance` pixels of scrolling.
-function stepper(target, steps, distance, enter) {
-  let done = 0;
-  const goTo = (want) => {
-    while (done < want) steps[done++].play();
-    while (done > want) steps[--done].undo();
-  };
-  ScrollTrigger.create({
-    trigger: target,
+const holds = [];
+function hold(section, finished, index) {
+  if (!wide() || section.offsetHeight > window.innerHeight - 90) return;
+  let done = false;
+  finished.then(() => { done = true; });
+  const st = ScrollTrigger.create({
+    trigger: section,
     pin: true,
     anticipatePin: 1,
     refreshPriority: 1,
-    // center it if it fits on screen, otherwise hold it with its top just under the running header
-    start: () => (target.offsetHeight + 120 < window.innerHeight ? 'center center' : 'top 56px'),
-    end: () => '+=' + distance(),
-    onUpdate: (self) => goTo(Math.min(steps.length, Math.floor(self.progress * steps.length + 0.85))),
-    onEnter: () => enter?.(),
-    onLeave: () => { enter?.(); goTo(steps.length); },
+    start: 'center 52%',
+    end: () => '+=' + Math.round(window.innerHeight * 0.3),
+    // a fast flick past the end comes back until the section has finished
+    onLeave: (self) => { if (!done && skipUntil < index) { pushing = true; window.scrollTo(0, self.end - 2); } },
   });
+  holds.push({ st, isDone: () => done || skipUntil >= index });
 }
-// draw paths inside a timeline: hidden until the pen reaches them
-function drawIn(tl, paths, dur, at) {
-  if (!paths.length) return;
-  tl.set(paths, { opacity: 1 }, at);
-  tl.fromTo(paths, { drawSVG: '0%' }, { drawSVG: '100%', duration: dur, ease: 'power1.inOut', immediateRender: false, stagger: dur * 0.9 }, at);
+// while a held section is playing, scrolling down waits (scrolling up always works)
+function lockedNow() {
+  return holds.some((h) => !h.isDone() && h.st.isActive);
 }
-
-function pinRabbitHoles() {
-  const s = document.getElementById('rabbit-holes');
-  if (!s) return;
-  const paper = s.querySelector('.paper');
-  const steps = $$('.todo li', s).map((li) => {
-    const item = li.querySelector('.item .t') || li.querySelector('.item');
-    const done = li.hasAttribute('data-done');
-    const nope = li.hasAttribute('data-nope');
-    const mark = done || nope
-      ? annotate(item, done
-        ? { type: 'strike-through', color: INK, strokeWidth: 2.4, animationDuration: 260, iterations: 1, multiline: true }
-        : { type: 'crossed-off', color: INK, strokeWidth: 2.2, animationDuration: 420, iterations: 2 })
-      : null;
-    const tl = gsap.timeline({ paused: true });
-    drawIn(tl, $$('.check path', li), 0.2, 0.25);
-    tl.to(li.querySelector('.became'), { opacity: 1, x: 0, duration: 0.3 }, 0.35);
-    return {
-      play: () => { gsap.set(li, { opacity: 1 }); mark?.show(); tl.play(); },
-      undo: () => { mark?.hide(); tl.reverse(); },
-    };
-  });
-  // if you arrive quickly, the list is already on the paper when the pin starts
-  const ready = () => { gsap.to(paper, { opacity: 1, y: 0, rotate: -0.4, duration: 0.3 }); gsap.to($$('.todo li, .music', s), { opacity: 1, y: 0, duration: 0.3 }); };
-  stepper(paper, steps, () => (wide() ? 130 : 90) * steps.length, ready);
-}
-
-function pinLadder() {
-  const s = document.getElementById('ladder');
-  if (!s || !wide()) return;
-  const panels = $$('[data-panel]', s);
-  const arrows = $$('.panel-arrow', s);
-  gsap.set(arrows.map((a) => $$('path', a)).flat(), { opacity: 0 });
-  const steps = panels.map((panel, i) => {
-    const svg = panel.querySelector('.sketch');
-    const [loop, me, ai] = ['.s-loop', '.s-me', '.s-ai'].map((g) => $$(g + ' path', svg));
-    const h3 = panel.querySelector('h3[data-write]');
-    const tl = gsap.timeline({ paused: true });
-    // the rungs before this one step back, so this one leads
-    if (i > 0) tl.to(panels.slice(0, i), { opacity: 0.4, duration: 0.4 }, 0);
-    if (i > 0) drawIn(tl, $$('path', arrows[i - 1]), 0.3, 0);
-    let t = 0.25;
-    const order = i === 2 ? [me, loop, ai] : i === 1 ? [loop, ai, me] : [loop, me, ai];
-    for (const part of order) { drawIn(tl, part, 0.45, t); t += 0.4; }
-    tl.to(panel.querySelector('.pg'), { opacity: 1, y: 0, duration: 0.3 }, t);
-    tl.fromTo(h3, { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: false }, t);
-    tl.to($$('p', panel), { opacity: 1, y: 0, duration: 0.35, stagger: 0.12 }, t + 0.5);
-    let written = false;
-    return {
-      play: () => {
-        tl.play();
-        if (i === 1) svg.querySelector('.turn')?.classList.add('on');
-        if (!written) { written = true; gsap.delayedCall(t, () => write(h3)); }
-      },
-      undo: () => { tl.reverse(); if (i === 1) svg.querySelector('.turn')?.classList.remove('on'); },
-    };
-  });
-  // the last rung keeps full strength once you've climbed all three
-  const all = gsap.timeline({ paused: true }).to(panels, { opacity: 1, duration: 0.4 });
-  steps.push({ play: () => all.play(), undo: () => all.reverse() });
-  stepper(s.querySelector('.panels'), steps, () => 320 * steps.length);
-}
-
-function pinDynamo() {
-  const s = document.getElementById('building-now');
-  if (!s) return;
-  const fig = s.querySelector('.dyn-fig');
-  const svg = $$('.diagram', s).find((d) => d.getBoundingClientRect().width > 0);
-  if (!svg) return;
-  const caps = $$('.dyn-cap span', s);
-  gsap.set(caps, { opacity: 0, y: 8 });
-  const layer = (cls, i) => {
-    const g = svg.querySelector(cls);
-    const tl = gsap.timeline({ paused: true });
-    const solid = $$(':scope > path', g).filter((p) => !p.classList.contains('flow-dot') && !(cls === '.d-assay' && p === g.querySelector(':scope > path')));
-    const faded = $$(':scope > path', g).filter((p) => !solid.includes(p));
-    if (i > 0) tl.to(caps[i - 1], { opacity: 0, y: -8, duration: 0.25 }, 0);
-    tl.to(caps[i], { opacity: 1, y: 0, duration: 0.35 }, 0.1);
-    let t = 0;
-    for (const p of solid) { drawIn(tl, [p], 0.22, t); t += 0.14; }
-    if (faded.length) { tl.set(faded, { opacity: 0 }, 0); tl.to(faded, { opacity: 1, duration: 0.4, stagger: 0.08 }, t); faded.forEach((p) => p.classList.add('live')); t += 0.3; }
-    tl.to(g.querySelector('.d-text'), { opacity: 1, duration: 0.35 }, t);
-    return { play: () => tl.play(), undo: () => tl.reverse() };
-  };
-  const steps = [layer('.d-dyn', 0), layer('.d-gantry', 1), layer('.d-assay', 2)];
-  stepper(fig, steps, () => (wide() ? 300 : 220) * steps.length);
+function guardScroll() {
+  const block = (e) => { if (lockedNow()) { pushing = true; e.preventDefault(); } };
+  window.addEventListener('wheel', (e) => { if (e.deltaY > 0) block(e); }, { passive: false });
+  let lastY = 0;
+  window.addEventListener('touchstart', (e) => { lastY = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchmove', (e) => { if (e.touches[0].clientY < lastY) block(e); }, { passive: false });
+  window.addEventListener('keydown', (e) => { if ([' ', 'PageDown', 'ArrowDown', 'End'].includes(e.key)) block(e); });
 }
 
 /* ---------- running page header: where you are in the notebook ---------- */
@@ -404,6 +363,7 @@ function arm() {
   gsap.set('.sticky', { y: -26 });
   gsap.set('.became', { opacity: 0, x: -8 });
   gsap.set('[data-settle]', { opacity: 0 });
+  gsap.set('.dyn-cap span', { opacity: 0, y: 8 });
   gsap.set('.became', { opacity: 0, x: -8 });
 }
 
@@ -428,9 +388,7 @@ function init() {
   }
   arm();
   runningHeader();
-  pinRabbitHoles();
-  pinLadder();
-  pinDynamo();
+  guardScroll();
 
   // build the running order: hero, then each section with the connector that leads into it
   const steps = [];
@@ -443,19 +401,44 @@ function init() {
     const name = s.classList.contains('essay') ? 'essay' : s.id;
     const body = sections[name] || ((x) => printed($$('[data-fade]', x)));
     steps.push({
+      section: s,
       trigger: connector || s,
       run: async () => { await bridge(connector); await heading(s); await body(s); },
     });
   });
 
-  // each section plays its own sequence when you reach it; only the pen takes turns
-  steps.forEach((step) => {
-    const go = async () => { running++; try { await step.run(); } finally { running--; } };
-    if (step.trigger.classList.contains('hero')) go();
-    else ScrollTrigger.create({ trigger: step.trigger, start: 'top 76%', once: true, onEnter: go });
+  // nothing below the hero starts until you scroll
+  const scrolled = window.scrollY > 0 ? Promise.resolve() : new Promise((r) => window.addEventListener('scroll', r, { once: true, passive: true }));
+
+  // one section at a time, top to bottom: a section starts only when the one above
+  // has finished AND you have scrolled to it
+  let chain = Promise.resolve();
+  steps.forEach((step, i) => {
+    let finish;
+    const finished = new Promise((r) => { finish = r; });
+    const arrived = i === 0 ? Promise.resolve() : scrolled.then(() => reached(step.trigger, 'top 80%'));
+    arrived.then(() => { furthest = Math.max(furthest, i); });
+    if (HELD.includes(step.section?.id)) hold(step.section, finished, i);
+    chain = chain.then(async () => {
+      await arrived;
+      current = i;
+      pushing = false;
+      document.body.dataset.playing = String(i);
+      await step.run();
+      document.body.dataset.done = String(i);
+      finish();
+    });
   });
 
-  // fonts change sizes after load, so let the scroll positions settle again
+  // in-page links (the nav, the menu) skip ahead without being held
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const target = document.querySelector(a.getAttribute('href'));
+    const i = steps.findIndex((st) => st.section === target);
+    if (i > skipUntil) skipUntil = i;
+  }, true);
+
   ScrollTrigger.sort();
   ScrollTrigger.refresh();
   document.fonts?.ready.then(() => ScrollTrigger.refresh());

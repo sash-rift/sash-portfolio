@@ -135,7 +135,7 @@ h2{margin:0;font-weight:700;font-size:58px;line-height:1.05;color:var(--ink-deep
 .dyn-text{flex:1 1 100%;min-width:0;max-width:760px}
 .dyn-text p{margin:14px 0 0;font-size:18px;line-height:1.6;color:var(--text)}
 .dyn-text p.note{color:var(--green);font-size:26px}
-.dyn-fig{margin:28px 0 0}
+.dyn-fig{margin:22px auto 0;max-width:800px}
 .diagram{display:block;width:100%;height:auto;overflow:visible}
 .diagram path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .diagram text{font-family:var(--hand);font-size:24px;font-weight:700;fill:var(--ink-deep)}
