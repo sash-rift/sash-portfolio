@@ -84,7 +84,7 @@ function markFor(el) {
     type: kind,
     color,
     strokeWidth: kind === 'highlight' ? 1 : 2.2,
-    padding: kind === 'circle' ? [4, 10] : kind === 'box' ? 6 : 2,
+    padding: kind === 'circle' ? [3, 6] : kind === 'box' ? 6 : 2,
     animationDuration: kind === 'highlight' ? 650 : 550,
     iterations: kind === 'box' ? 1 : 2,
     multiline: true,

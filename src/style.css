@@ -49,7 +49,7 @@ h1.big{margin:0;font-weight:700;font-size:76px;line-height:1.02;color:var(--ink-
 .scrap:hover{transform:rotate(0) translateY(-4px)}
 .pg{display:block;font-family:var(--hand);font-size:21px;color:var(--grey)}
 .card-title{display:block;font-weight:700;font-size:46px;line-height:1.05;color:var(--ink-deep)}
-.tags{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-family:var(--hand);font-size:26px;color:var(--green)}
+.tags{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px;font-family:var(--hand);font-size:26px;color:var(--green)}
 .card-body{display:block;margin-top:16px;font-size:18px;line-height:1.6;color:var(--text)}
 .read{display:block;margin-top:18px;font-family:var(--hand);font-size:24px}
 
@@ -102,7 +102,7 @@ h2{margin:0;font-weight:700;font-size:58px;line-height:1.05;color:var(--ink-deep
 .dyn-text p{margin:14px 0 0;font-size:18px;line-height:1.6;color:var(--text)}
 .dyn-text p.note{color:var(--green);font-size:26px}
 .flow{flex:1 1 520px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:16px;font-family:var(--hand);font-size:30px;font-weight:700}
-.node{padding:12px 20px;background:var(--sheet);color:var(--ink-deep);text-transform:uppercase;letter-spacing:1px}
+.node{padding:12px 20px;background:var(--sheet);color:var(--ink-deep)}
 .node small{display:block;font-size:19px;font-weight:400;text-transform:none;letter-spacing:0}
 .node.green{color:var(--green)}
 .flow-arrow{font-size:34px}
@@ -135,7 +135,7 @@ h2{margin:0;font-weight:700;font-size:58px;line-height:1.05;color:var(--ink-deep
 .essay{max-width:720px;margin:56px auto 0}
 .back{font-family:var(--hand);font-size:24px}
 .meta{display:block;margin-top:28px;font-family:var(--hand);font-size:23px;color:var(--grey)}
-.essay h1{margin:6px 0 0;font-weight:700;font-size:72px;line-height:1;color:var(--ink-deep);text-transform:uppercase;letter-spacing:1px}
+.essay h1{margin:6px 0 0;font-weight:700;font-size:72px;line-height:1;color:var(--ink-deep)}
 .essay .tags{margin-top:12px}
 .essay-body{margin-top:34px}
 .essay-body p{margin:0 0 22px;font-size:19px;line-height:1.75;color:var(--text)}
