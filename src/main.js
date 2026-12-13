@@ -304,7 +304,19 @@ function arm() {
   gsap.set('[data-settle]', { opacity: 0 });
 }
 
+function menu() {
+  const btn = document.querySelector('.menu-btn');
+  const nav = document.getElementById('main-nav');
+  if (!btn || !nav) return;
+  const set = (open) => { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+  btn.addEventListener('click', (e) => { e.stopPropagation(); set(!nav.classList.contains('open')); });
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('click', (e) => { if (!nav.contains(e.target)) set(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); btn.focus(); } });
+}
+
 function init() {
+  menu();
   if (reduced) {
     $$('[data-mark]').forEach((el) => markFor(el).show());
     $$('[data-done] .item .t').forEach((el) => annotate(el, { type: 'strike-through', color: INK, animate: false }).show());
