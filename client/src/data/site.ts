@@ -75,11 +75,11 @@ export const site = {
     ladders: [
       {
         title: "For a person",
-        subtitle: "a credential you earn",
+        subtitle: "a path you grow along",
         rungs: [
           {
             name: "Foundations",
-            desc: "Orchestrate AI for your own work and ship real output with it. Live now as the Certified AI Orchestrator™.",
+            desc: "Orchestrate AI for your own work and ship real output with it. Live now as the course AI Orchestration for Business Leaders.",
             outcome:
               "You do your daily work faster and better, with judgment about what to trust.",
           },
@@ -141,13 +141,13 @@ export const site = {
     heading: "Projects",
     lead: "I teach building because I build. Here is some of what I have shipped.",
     intro:
-      "A certification, a company, two products, a newsletter, and a weekly live show, all built the way I teach, with Claude in the terminal and me directing every step.",
+      "A course, a company, two products, a newsletter, and a weekly live show, all built the way I teach, with Claude in the terminal and me directing every step.",
     cards: [
       {
-        name: "AI Orchestration Certification for Business Leaders",
+        name: "AI Orchestration for Business Leaders",
         tag: "education",
         featured: true,
-        desc: "The live cohort certification I created and teach. First pilot November 2025, now in its sixth cohort. The whole curriculum is written and produced with Claude.",
+        desc: "The live cohort course I created and teach. First pilot November 2025, now in its sixth cohort. The whole curriculum is written and produced with Claude.",
         stats: [
           { value: "120+", label: "trained" },
           { value: "4.9/5", label: "rating" },
