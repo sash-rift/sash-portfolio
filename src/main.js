@@ -187,11 +187,12 @@ const sections = {
   },
 
   async workbench(s) {
-    const cards = $$('.bench a', s);
-    for (const a of cards) {
+    await printed($$('.key', s));
+    // notes get stuck on one at a time: a small drop and a settle
+    for (const a of $$('.sticky', s)) {
       await reached(a, 'top 95%');
-      show(a, 0.4);
-      await wait(0.07 * pace());
+      gsap.to(a, { opacity: 1, y: 0, duration: 0.45 * pace(), ease: 'back.out(2.2)' });
+      await wait(0.1 * pace());
     }
   },
 
@@ -225,11 +226,22 @@ const sections = {
 
   async 'building-now'(s) {
     await printed($$('.dyn-text [data-fade]', s));
-    const flow = s.querySelector('.flow');
-    await reached(flow);
-    for (const el of [...flow.children]) { gsap.to(el, { opacity: 1, duration: 0.3 * pace() }); await wait(0.12 * pace()); }
-    await wait(0.3 * pace());
-    await markAll($$('[data-mark]', flow), 0.38);
+    const svg = $$('.diagram', s).find((d) => d.getBoundingClientRect().width > 0);
+    await reached(svg);
+    const layer = async (cls, secs) => {
+      const g = svg.querySelector(cls);
+      const paths = $$(':scope > path', g);
+      for (const p of paths) { await drawPaths([p], secs); }
+      gsap.to(g.querySelector('.d-text'), { opacity: 1, duration: 0.35 * pace() });
+      await wait(0.3 * pace());
+      return paths;
+    };
+    // the process first, then the layer that watches it, then the layer that measures it
+    await layer('.d-dyn', 0.25);
+    const watch = await layer('.d-gantry', 0.22);
+    watch.filter((p) => p.classList.contains('flow-dot')).forEach((p) => { gsap.set(p, { clearProps: 'strokeDasharray,strokeDashoffset' }); p.classList.add('live'); });
+    const measure = await layer('.d-assay', 0.3);
+    measure.slice(0, 1).forEach((p) => { gsap.set(p, { clearProps: 'strokeDasharray,strokeDashoffset' }); p.classList.add('live'); });
   },
 
   async dispatch(s) {
@@ -285,8 +297,9 @@ function arm() {
     makeWriter(el, seconds);
   });
 
-  gsap.set('[data-fade], .page > section > .pg, .dyn-text > .pg, .panel .pg, .panel p, .bench a, .todo li, .flow > *, .dispatch-list li, .more, .hi-links a, .essay .tags > span, .meta, .essay-end a, .essay-body > *', { opacity: 0, y: 10 });
+  gsap.set('[data-fade], .page > section > .pg, .dyn-text > .pg, .panel .pg, .panel p, .sticky, .todo li, .key, .diagram .d-text, .dispatch-list li, .more, .hi-links a, .essay .tags > span, .meta, .essay-end a, .essay-body > *', { opacity: 0, y: 10 });
   gsap.set('.todo li', { y: 0 });
+  gsap.set('.sticky', { y: -26 });
   gsap.set('.became', { opacity: 0, x: -8 });
   gsap.set('[data-settle]', { opacity: 0 });
 }
@@ -321,17 +334,6 @@ function init() {
     const go = async () => { running++; try { await step.run(); } finally { running--; } };
     if (step.trigger.classList.contains('hero')) go();
     else ScrollTrigger.create({ trigger: step.trigger, start: 'top 88%', once: true, onEnter: go });
-  });
-
-  // workbench: hovering a project circles its name
-  $$('#workbench .bench a').forEach((a) => {
-    const name = a.querySelector('.p-name');
-    let mark = null;
-    a.addEventListener('mouseenter', () => {
-      mark = annotate(name, { type: 'circle', color: GREEN, strokeWidth: 2, padding: [2, 12], animationDuration: 380, iterations: 1 });
-      mark.show();
-    });
-    a.addEventListener('mouseleave', () => { mark?.remove(); mark = null; });
   });
 
   // fonts change sizes after load, so let the scroll positions settle again
