@@ -131,11 +131,11 @@ h2{margin:0;font-weight:700;font-size:58px;line-height:1.05;color:var(--ink-deep
 .handoff{margin:16px 0 0;font-size:17px;color:var(--text)}
 
 /* dynamo, gantry, assay */
-.dynamo{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center}
+.dynamo{display:block}
 .dyn-text{flex:1 1 100%;min-width:0;max-width:760px}
 .dyn-text p{margin:14px 0 0;font-size:18px;line-height:1.6;color:var(--text)}
 .dyn-text p.note{color:var(--green);font-size:26px}
-.dyn-fig{flex:1 1 100%;min-width:0;margin:8px 0 0}
+.dyn-fig{margin:28px 0 0}
 .diagram{display:block;width:100%;height:auto;overflow:visible}
 .diagram path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .diagram text{font-family:var(--hand);font-size:24px;font-weight:700;fill:var(--ink-deep)}
@@ -214,3 +214,15 @@ h2{margin:0;font-weight:700;font-size:58px;line-height:1.05;color:var(--ink-deep
 .diagram.d-tall{display:none}
 @media (max-width:640px){.diagram.d-wide{display:none}.diagram.d-tall{display:block;max-width:420px;margin:0 auto}}
 .d-tall .t-note{font-size:16px}
+
+/* running page header */
+.runhead{position:fixed;top:0;left:0;right:0;z-index:15;height:52px;pointer-events:none;background:linear-gradient(var(--paper) 62%,rgba(243,240,232,0));opacity:0;transition:opacity .3s ease}
+.runhead.on{opacity:1}
+.runhead-in{display:block;max-width:1180px;margin:0 auto;padding:12px 48px 0 80px;font-size:22px;color:var(--grey)}
+@media (max-width:760px){.runhead{height:44px}.runhead-in{padding:9px 20px 0;font-size:19px}}
+
+/* dynamo caption: one line per layer, swapping as the diagram builds */
+.dyn-cap{position:relative;min-height:2.6em;margin:14px auto 0;max-width:760px;text-align:center;font-size:25px;color:var(--green)}
+.dyn-cap span{position:absolute;left:0;right:0;top:0}
+@media (prefers-reduced-motion:reduce){.dyn-cap span{position:static;display:block}.dyn-cap{min-height:0}}
+@media (max-width:640px){.dyn-cap{font-size:21px;min-height:3.6em}}
