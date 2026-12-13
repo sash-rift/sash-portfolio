@@ -276,37 +276,44 @@ async function ladderByTime(s) {
   await printed($$(':scope > [data-fade]', s));
 }
 
-/* ---------- held sections: the whole section stays in view until it has finished ---------- */
-const HELD = ['rabbit-holes', 'ladder', 'building-now'];
-const wide = () => window.matchMedia('(min-width: 761px)').matches;
-const holds = [];
-function hold(section, finished, index) {
-  if (!wide() || section.offsetHeight > window.innerHeight - 90) return;
-  let done = false;
-  finished.then(() => { done = true; });
-  const st = ScrollTrigger.create({
-    trigger: section,
-    pin: true,
-    anticipatePin: 1,
-    refreshPriority: 1,
-    start: 'center 52%',
-    end: () => '+=' + Math.round(window.innerHeight * 0.3),
-    // a fast flick past the end comes back until the section has finished
-    onLeave: (self) => { if (!done && skipUntil < index) { pushing = true; window.scrollTo(0, self.end - 2); } },
-  });
-  holds.push({ st, isDone: () => done || skipUntil >= index });
+/* ---------- the page stops at the end of the section that is still playing ----------
+   You can scroll within the current section, but not past its end, until it has
+   finished. The whole page stops: arrows, background, everything. */
+let guard = null; // { el, index } of the first section that hasn't finished
+function limit() {
+  const r = guard.el.getBoundingClientRect();
+  const top = r.top + window.scrollY;
+  const bottom = r.bottom + window.scrollY;
+  return Math.max(0, Math.max(bottom + 40 - window.innerHeight, top - 100));
 }
-// while a held section is playing, scrolling down waits (scrolling up always works)
-function lockedNow() {
-  return holds.some((h) => !h.isDone() && h.st.isActive);
-}
+const guarding = () => guard && skipUntil < guard.index;
 function guardScroll() {
-  const block = (e) => { if (lockedNow()) { pushing = true; e.preventDefault(); } };
-  window.addEventListener('wheel', (e) => { if (e.deltaY > 0) block(e); }, { passive: false });
+  const clamp = () => {
+    if (!guarding()) return;
+    const max = limit();
+    if (window.scrollY > max + 1) { pushing = true; window.scrollTo({ top: max, behavior: 'instant' }); }
+  };
+  window.addEventListener('wheel', (e) => {
+    if (!guarding() || e.deltaY <= 0) return;
+    const max = limit();
+    if (window.scrollY + e.deltaY > max) {
+      e.preventDefault();
+      pushing = true;
+      if (window.scrollY < max) window.scrollTo({ top: max, behavior: 'instant' });
+    }
+  }, { passive: false });
   let lastY = 0;
   window.addEventListener('touchstart', (e) => { lastY = e.touches[0].clientY; }, { passive: true });
-  window.addEventListener('touchmove', (e) => { if (e.touches[0].clientY < lastY) block(e); }, { passive: false });
-  window.addEventListener('keydown', (e) => { if ([' ', 'PageDown', 'ArrowDown', 'End'].includes(e.key)) block(e); });
+  window.addEventListener('touchmove', (e) => {
+    const y = e.touches[0].clientY;
+    const down = y < lastY;
+    lastY = y;
+    if (down && guarding() && window.scrollY >= limit() - 1) { pushing = true; e.preventDefault(); }
+  }, { passive: false });
+  window.addEventListener('keydown', (e) => {
+    if ([' ', 'PageDown', 'ArrowDown', 'End'].includes(e.key) && guarding() && window.scrollY >= limit() - 1) { pushing = true; e.preventDefault(); }
+  });
+  window.addEventListener('scroll', clamp, { passive: true });
 }
 
 /* ---------- running page header: where you are in the notebook ---------- */
@@ -393,7 +400,7 @@ function init() {
   // build the running order: hero, then each section with the connector that leads into it
   const steps = [];
   const h = document.querySelector('.hero');
-  if (h) steps.push({ trigger: h, run: () => hero(h) });
+  if (h) steps.push({ section: h, trigger: h, run: () => hero(h) });
   $$('main section, .page > section, .page > footer, .essay').forEach((s) => {
     if (s.classList.contains('hero')) return;
     const prev = s.previousElementSibling;
@@ -418,8 +425,9 @@ function init() {
     const finished = new Promise((r) => { finish = r; });
     const arrived = i === 0 ? Promise.resolve() : scrolled.then(() => reached(step.trigger, 'top 80%'));
     arrived.then(() => { furthest = Math.max(furthest, i); });
-    if (HELD.includes(step.section?.id)) hold(step.section, finished, i);
     chain = chain.then(async () => {
+      guard = { el: step.section || step.trigger, index: i };
+      pushing = false;
       await arrived;
       current = i;
       pushing = false;
@@ -427,6 +435,7 @@ function init() {
       await step.run();
       document.body.dataset.done = String(i);
       finish();
+      guard = null;
     });
   });
 
