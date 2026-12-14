@@ -491,10 +491,48 @@ function initBook() {
   const ids = sheets.map((s) => s.dataset.sheet);
   sheets.forEach((s, i) => { s.style.zIndex = String(sheets.length - i); });
   const pages = sheets.map(() => ({ started: false, done: false }));
+  const sectionOf = (sheet) => sheet.querySelector('.sheet-body > section, .sheet-body > footer');
   let at = 0;
   let turning = false;
+  const phone = () => matchMedia('(max-width:760px)').matches;
+  // phones flip up from the top binding, desktop flips left around the side coil
+  const turned = () => (phone() ? { rotateX: 100, rotateY: 0 } : { rotateY: -100, rotateX: 0 });
+  const flat = { rotateX: 0, rotateY: 0 };
 
-  const sectionOf = (sheet) => sheet.querySelector('.sheet-body > section, .sheet-body > footer');
+  // the page edges still to come, along the right (desktop) or bottom (phone)
+  const stack = document.querySelector('.stack');
+  function drawStack() {
+    const left = sheets.length - 1 - at;
+    const sh = [];
+    for (let k = 1; k <= left; k++) {
+      const a = phone() ? `0px ${2 * k}px` : `${2 * k}px 0px`;
+      const b = phone() ? `0px ${2 * k + 1}px` : `${2 * k + 1}px 0px`;
+      sh.push(`${a} 0 0 #F6F3EC`, `${b} 0 0 #CFC8B8`);
+    }
+    stack.style.boxShadow = sh.join(',') || 'none';
+  }
+
+  // page dots and the back corner
+  const names = sheets.map((s) => (s.dataset.sheet === 'cover' ? 'cover' : (sectionOf(s).dataset.run || s.dataset.sheet).replace(/^p\. \d+ · /, '')));
+  const dots = document.querySelector('.dots');
+  const back = document.querySelector('.back-turn');
+  sheets.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot';
+    b.setAttribute('aria-label', `Page ${i + 1}: ${names[i]}`);
+    const r = 6.2 + ((i * 7) % 3) * 0.25;
+    b.innerHTML = `<svg viewBox="-8 -8 16 16" aria-hidden="true"><path class="ring" d="M${r} 0 C ${r} ${r * 0.62}, ${r * 0.5} ${r}, -0.4 ${r} C ${-r * 0.7} ${r}, ${-r} ${r * 0.5}, ${-r} -0.3 C ${-r} ${-r * 0.65}, ${-r * 0.45} ${-r}, 0.5 ${-r} C ${r * 0.7} ${-r}, ${r + 0.6} ${-r * 0.4}, ${r - 0.4} 0.9"/><path class="fill" d="M-3.4 -2.6 L 3 -3.2 M -4 0 L 4 -0.6 M -3.2 2.6 L 3.4 2"/></svg><span class="tip">${names[i]}</span>`;
+    b.addEventListener('click', () => turnTo(i, true));
+    dots.appendChild(b);
+  });
+  back.addEventListener('click', () => turnTo(at - 1));
+  function markPage() {
+    [...dots.children].forEach((d, i) => (i === at ? d.setAttribute('aria-current', 'page') : d.removeAttribute('aria-current')));
+    back.hidden = at === 0;
+    drawStack();
+  }
+
   async function draw(i) {
     const p = pages[i];
     if (p.started) return;
@@ -524,9 +562,11 @@ function initBook() {
     sheets.forEach((s) => { const el = s.querySelector('.sheet-in'); if (s !== sheets[at]) el.scrollTop = 0; });
     sheets.forEach((s, i) => {
       s.classList.toggle('shown', i === at || i === at + 1);
-      gsap.set(s, { rotateY: i < at ? -100 : 0, '--shade': 0 });
+      gsap.set(s, { ...(i < at ? turned() : flat), '--shade': 0 });
     });
+    markPage();
   }
+  window.addEventListener('resize', () => { if (!turning) layout(); });
 
   function turnTo(target, fast = false) {
     target = Math.max(0, Math.min(sheets.length - 1, target));
@@ -539,8 +579,8 @@ function initBook() {
     if (!forward) sheet.classList.add('shown');
     sheets[forward ? from + 1 : from].classList.add('shown');
     const dur = fast ? 0.22 : 0.85;
-    gsap.fromTo(sheet, { rotateY: forward ? 0 : -100, '--shade': forward ? 0 : 0.6 },
-      { rotateY: forward ? -100 : 0, '--shade': forward ? 0.6 : 0, duration: dur, ease: 'power2.inOut',
+    gsap.fromTo(sheet, { ...(forward ? flat : turned()), '--shade': forward ? 0 : 0.6 },
+      { ...(forward ? turned() : flat), '--shade': forward ? 0.6 : 0, duration: dur, ease: 'power2.inOut',
         onComplete: () => {
           at = forward ? from + 1 : from - 1;
           layout();
