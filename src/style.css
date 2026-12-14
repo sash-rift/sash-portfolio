@@ -226,3 +226,42 @@ h2{margin:0;font-weight:700;font-size:58px;line-height:1.05;color:var(--ink-deep
 .dyn-cap span{position:absolute;left:0;right:0;top:0}
 @media (prefers-reduced-motion:reduce){.dyn-cap span{position:static;display:block}.dyn-cap{min-height:0}}
 @media (max-width:640px){.dyn-cap{font-size:21px;min-height:3.6em}}
+
+/* ================= the sketchbook: one section per page ================= */
+.swipe{display:none}
+html.bookmode,html.bookmode body{height:100%;overflow:hidden;scroll-behavior:auto}
+.bookmode .page{max-width:none;padding:0;height:100%}
+.bookmode .masthead{position:fixed;top:0;left:0;right:0;z-index:30;padding:20px max(48px,calc((100vw - 1180px)/2 + 48px)) 14px max(80px,calc((100vw - 1180px)/2 + 80px));background:linear-gradient(var(--paper) 78%,rgba(243,240,232,0))}
+.book{position:fixed;inset:0;perspective:2400px;perspective-origin:0 50%}
+.sheet{position:absolute;inset:0;background:var(--paper);transform-origin:0 50%;backface-visibility:hidden;will-change:transform;visibility:hidden}
+.sheet.shown{visibility:visible}
+.sheet::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--shade,0);background:linear-gradient(90deg,rgba(30,30,50,.0),rgba(30,30,50,.28))}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;right:0;width:10px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.05))}
+.sheet-in{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+.sheet-in::-webkit-scrollbar{display:none}
+.sheet-body{min-height:100%;max-width:1180px;margin:0 auto;padding:104px 48px 34px 80px;display:flex;flex-direction:column;justify-content:center}
+.bookmode .sheet-body > section,.bookmode .sheet-body > footer{margin:0}
+.bookmode .hero{margin-top:0}
+.teaser{align-self:flex-end;display:flex;align-items:center;gap:10px;margin-top:30px;background:none;border:0;padding:6px 4px;font-size:28px;color:var(--ink-deep);text-align:right;max-width:min(720px,80%)}
+.teaser .turn-arrow{font-size:30px;opacity:0;transition:opacity .3s}
+.sheet.ready .teaser .turn-arrow{opacity:1;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+.teaser:hover{color:var(--green)}
+.folio{position:absolute;left:80px;bottom:34px;font-family:var(--hand);font-size:20px;color:var(--grey)}
+@media (max-width:760px){
+  .bookmode .masthead{padding:14px 20px 10px}
+  .sheet-body{padding:80px 20px 26px;justify-content:flex-start}
+  .teaser{font-size:22px;max-width:none;margin-top:22px}
+  .folio{left:20px;bottom:22px;font-size:17px}
+  /* sideways strips on phones */
+  .bookmode .cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:0 -20px;padding:6px 20px 14px}
+  .bookmode .cards > *{flex:0 0 84%;scroll-snap-align:start}
+  .bookmode .board{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;margin:16px -20px 0;padding:14px 20px 30px}
+  .bookmode .board .sticky{flex:0 0 58%;scroll-snap-align:start}
+  .bookmode .panels{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;margin:12px -20px 0;padding:0 20px 10px}
+  .bookmode .panel{flex:0 0 82%;scroll-snap-align:start}
+  .bookmode .panel-arrow{display:none}
+  .swipe{display:block;margin-top:2px;font-family:var(--hand);font-size:18px;color:var(--grey)}
+  .bookmode .photo{max-width:170px}
+}
+.bookmode .sheet-body > section:focus,.bookmode .sheet-body > section:focus-visible,.bookmode .sheet-body > footer:focus{outline:none}

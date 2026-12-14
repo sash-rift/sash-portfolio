@@ -21,7 +21,7 @@
 <div class="rings" aria-hidden="true"></div>
 <div class="page">
 
-<header class="top">
+<header class="top masthead">
 <a class="name" href="/">Sash Mohapatra</a>
 <button class="menu-btn hand" type="button" aria-expanded="false" aria-controls="main-nav"><svg aria-hidden="true" width="26" height="20" viewBox="0 0 26 20"><path d="M2 3 C 9 1.5, 17 4, 24 2.5 M2 10 C 10 11.5, 16 8.5, 24 10 M2 17.5 C 8 16, 18 18.5, 24 16.5"/></svg>menu</button>
 <nav id="main-nav" aria-label="Main">
@@ -34,6 +34,10 @@
 </nav>
 </header>
 
+<main class="book" id="book">
+<article class="sheet" data-sheet="cover" data-index="0">
+<div class="sheet-in">
+<div class="sheet-body">
 <section class="hero">
 <div class="hero-text">
 <h1 class="hand big" data-write data-speed="1.4">I build the thing that builds the thing.</h1>
@@ -46,12 +50,13 @@
 <figcaption class="hand">that's me</figcaption>
 </figure>
 </section>
-
-<div class="connector left" aria-hidden="true">
-<svg class="ink arrow" width="84" height="120" viewBox="0 0 70 90"><path d="M12 4 C 4 30, 30 50, 34 78 M24 68 L 34 80 L 44 68"/></svg>
-<span class="hand" data-write data-after-arrow>so if machines can do the work, what do people bring?</span>
+<button class="teaser hand" type="button" data-turn><span data-write>so if machines can do the work, what do people bring?</span> <span class="turn-arrow" aria-hidden="true">→</span></button>
 </div>
-
+</div>
+</article>
+<article class="sheet" data-sheet="thoughts" data-index="1">
+<div class="sheet-in">
+<div class="sheet-body">
 <section id="thoughts" data-run="p. 2 · thoughts" class="cards" data-mark-group="bracket">
 <a href="/what-humans-bring/" class="scrap tilt-l" data-settle>
 <span class="pg">p. 2</span>
@@ -68,12 +73,14 @@
 <span class="read">read it · 2 min →</span>
 </a>
 </section>
-
-<div class="connector right" aria-hidden="true">
-<span class="hand" data-write data-after-arrow>the thinking came from doing. first, a lot of learning</span>
-<svg class="ink arrow" width="84" height="120" viewBox="0 0 70 90"><path d="M58 4 C 66 30, 40 50, 36 78 M26 68 L 36 80 L 46 68"/></svg>
+<span class="swipe" aria-hidden="true">swipe sideways for more →</span>
+<button class="teaser hand" type="button" data-turn><span data-write>the thinking came from doing. first, a lot of learning</span> <span class="turn-arrow" aria-hidden="true">→</span></button>
 </div>
-
+</div>
+</article>
+<article class="sheet" data-sheet="rabbit-holes" data-index="2">
+<div class="sheet-in">
+<div class="sheet-body">
 <section id="rabbit-holes" data-run="p. 4 · rabbit holes">
 <span class="pg">p. 4</span>
 <div class="sec-head">
@@ -94,12 +101,13 @@
 <p class="music" data-fade>I make music and I've played in bands. I haven't gone down this one in a year and a half. Once I'm in, it's hard to give anything else my full attention, and right now two businesses need it. I miss it.</p>
 </div>
 </section>
-
-<div class="connector left" aria-hidden="true">
-<svg class="ink arrow" width="84" height="120" viewBox="0 0 70 90"><path d="M12 4 C 4 30, 30 50, 34 78 M24 68 L 34 80 L 44 68"/></svg>
-<span class="hand" data-write data-after-arrow>and what all that learning turned into</span>
+<button class="teaser hand" type="button" data-turn><span data-write>and what all that learning turned into</span> <span class="turn-arrow" aria-hidden="true">→</span></button>
 </div>
-
+</div>
+</article>
+<article class="sheet" data-sheet="workbench" data-index="3">
+<div class="sheet-in">
+<div class="sheet-body">
 <section id="workbench" data-run="p. 5 · workbench">
 <span class="pg">p. 5</span>
 <div class="sec-head">
@@ -119,12 +127,14 @@
 <a class="sticky b" href="https://riftdispatch.substack.com" style="--tilt:-1.4deg"><span class="np"><span class="p-name hand">Rift Dispatch</span><span class="p-status">✓ writing</span><span class="unfold"><span class="p-desc">My newsletter on building with AI.</span><span class="p-desc2">Essays on Thursdays, and a news edition on Sundays.</span><span class="open hand">open →</span></span></span></a>
 </div>
 </section>
-
-<div class="connector right" aria-hidden="true">
-<span class="hand" data-write data-after-arrow>if I can learn it, anyone with drive can. here's the path</span>
-<svg class="ink arrow" width="84" height="120" viewBox="0 0 70 90"><path d="M58 4 C 66 30, 40 50, 36 78 M26 68 L 36 80 L 46 68"/></svg>
+<span class="swipe" aria-hidden="true">swipe sideways for more →</span>
+<button class="teaser hand" type="button" data-turn><span data-write>if I can learn it, anyone with drive can. here's the path</span> <span class="turn-arrow" aria-hidden="true">→</span></button>
 </div>
-
+</div>
+</article>
+<article class="sheet" data-sheet="ladder" data-index="4">
+<div class="sheet-in">
+<div class="sheet-body">
 <section id="ladder" data-run="p. 6 · the ladder">
 <span class="pg">p. 6</span>
 <div class="sec-head">
@@ -171,12 +181,14 @@
 <p class="aside hand" data-fade>No rung is called "out of the loop." Someone always designs it. And the hard part at every rung is human: trusting a collaborator you can't fully see.</p>
 <p class="handoff" data-fade>Want help with the climb? <a href="https://maven.com/sashmohapatra/ai-orch-cert-kw">The live course</a> takes you from rung one to two. <a href="https://riftlab.ai">RiftLab</a> works with whole teams.</p>
 </section>
-
-<div class="connector left" aria-hidden="true">
-<svg class="ink arrow" width="84" height="120" viewBox="0 0 70 90"><path d="M12 4 C 4 30, 30 50, 34 78 M24 68 L 34 80 L 44 68"/></svg>
-<span class="hand" data-write data-after-arrow>and here's what I'm building right now: the thing that builds the thing</span>
+<span class="swipe" aria-hidden="true">swipe sideways for more →</span>
+<button class="teaser hand" type="button" data-turn><span data-write>and here's what I'm building right now: the thing that builds the thing</span> <span class="turn-arrow" aria-hidden="true">→</span></button>
 </div>
-
+</div>
+</article>
+<article class="sheet" data-sheet="building-now" data-index="5">
+<div class="sheet-in">
+<div class="sheet-body">
 <section id="building-now" data-run="p. 7 · building now" class="dynamo">
 <div class="dyn-text">
 <span class="pg">p. 7 · building right now</span>
@@ -198,12 +210,13 @@
 <p class="dyn-cap hand" aria-live="polite"><span>Dynamo: one agent makes, a second checks, and I approve what ships.</span><span>Gantry watches every stage and tells me what needs me.</span><span>Assay scores how well the agents work over time. Still in build.</span></p>
 </figure>
 </section>
-
-<div class="connector right" aria-hidden="true">
-<span class="hand" data-write data-after-arrow>want to keep reading?</span>
-<svg class="ink arrow" width="84" height="120" viewBox="0 0 70 90"><path d="M58 4 C 66 30, 40 50, 36 78 M26 68 L 36 80 L 46 68"/></svg>
+<button class="teaser hand" type="button" data-turn><span data-write>want to keep reading?</span> <span class="turn-arrow" aria-hidden="true">→</span></button>
 </div>
-
+</div>
+</article>
+<article class="sheet" data-sheet="dispatch" data-index="6">
+<div class="sheet-in">
+<div class="sheet-body">
 <section id="dispatch" data-run="p. 8 · Rift Dispatch">
 <span class="pg">p. 8</span>
 <div class="sec-head">
@@ -216,7 +229,13 @@
 </ul>
 <a class="hand more" href="https://riftdispatch.substack.com">subscribe →</a>
 </section>
-
+<button class="teaser hand" type="button" data-turn><span data-write>turn the page</span> <span class="turn-arrow" aria-hidden="true">→</span></button>
+</div>
+</div>
+</article>
+<article class="sheet" data-sheet="say-hi" data-index="7">
+<div class="sheet-in">
+<div class="sheet-body">
 <footer id="say-hi" data-run="say hi" class="hi">
 <div>
 <h2 class="hand big2" data-write>Come say hi →</h2>
@@ -229,9 +248,12 @@
 <a href="https://x.com/sash_mohapatra">X</a>
 </div>
 </footer>
+</div>
+</div>
+</article>
+</main>
 
 </div>
-<div class="runhead" aria-hidden="true"><span class="runhead-in hand"></span></div>
 <svg id="pen" aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><path d="M4 40 L 8 30 L 32 6 L 38 12 L 14 36 Z" fill="#FBFAF5" stroke="#22358C" stroke-width="2" stroke-linejoin="round"/><path d="M4 40 L 8 30 L 14 36 Z" fill="#22358C"/><path d="M28 10 L 34 16" stroke="#22358C" stroke-width="2"/></svg>
 </body>
 </html>

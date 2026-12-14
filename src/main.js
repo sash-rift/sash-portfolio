@@ -32,7 +32,9 @@ const penQueue = [];
 let penBusy = false;
 let pushing = false; // the reader is trying to scroll on while a held section plays
 let skipUntil = -1; // a nav click jumps ahead: everything up to its target plays fast and nothing holds
-const pace = () => (current < skipUntil ? 0.06 : furthest > current || pushing ? 0.45 : 1);
+let book = false; // sketchbook mode: one section per page
+let hurry = false; // the reader asked to finish this page now
+const pace = () => (book ? (hurry ? 0.05 : 1) : current < skipUntil ? 0.06 : furthest > current || pushing ? 0.45 : 1);
 const beat = () => wait(0.15 * pace());
 
 /* ---------- the pen that rides the tip of whatever is being written ---------- */
@@ -91,6 +93,7 @@ const secondsFor = (el, perChar, min, max) => Math.min(max, Math.max(min, el.tex
 
 /* ---------- reached: resolves once an element has scrolled into view ---------- */
 function reached(el, start = 'top 90%') {
+  if (book) return Promise.resolve(); // on a sketchbook page everything is already in view
   const frac = parseFloat(start.split(' ')[1]) / 100;
   // already on screen, or already scrolled past: go now
   if (!el || el.getBoundingClientRect().top < window.innerHeight * frac) return Promise.resolve();
@@ -258,6 +261,11 @@ async function ladderByTime(s) {
   const panels = $$('[data-panel]', s);
   for (const panel of panels) {
     await reached(panel, 'top 85%');
+    // on a phone the rungs sit in a sideways strip: bring each one into view as it is drawn
+    if (book && panel.parentElement.scrollWidth > panel.parentElement.clientWidth + 4) {
+      panel.parentElement.scrollTo({ left: panel.offsetLeft - 20, behavior: 'smooth' });
+      await wait(0.35);
+    }
     const svg = panel.querySelector('.sketch');
     const [loop, me, ai] = ['.s-loop', '.s-me', '.s-ai'].map((g) => $$(g + ' path', svg));
     const i = panels.indexOf(panel);
@@ -365,7 +373,7 @@ function arm() {
     makeWriter(el, seconds);
   });
 
-  gsap.set('[data-fade], .page > section > .pg, .dyn-text > .pg, .panel .pg, .panel p, .sticky, .todo li, .key, .diagram .d-text, .dispatch-list li, .more, .hi-links a, .essay .tags > span, .meta, .essay-end a, .essay-body > *', { opacity: 0, y: 10 });
+  gsap.set('[data-fade], .page > section > .pg, .sheet-body > section > .pg, .dyn-text > .pg, .panel .pg, .panel p, .sticky, .todo li, .key, .diagram .d-text, .dispatch-list li, .more, .hi-links a, .essay .tags > span, .meta, .essay-end a, .essay-body > *', { opacity: 0, y: 10 });
   gsap.set('.todo li', { y: 0 });
   gsap.set('.sticky', { y: -26 });
   gsap.set('.became', { opacity: 0, x: -8 });
@@ -474,6 +482,141 @@ async function loadDispatch() {
   } catch { /* the static list stays */ }
 }
 
-const start = () => { init(); loadDispatch(); };
+/* ---------- the sketchbook: one page at a time, each drawn fully before it turns ---------- */
+function initBook() {
+  book = true;
+  document.documentElement.classList.add('bookmode');
+  menu();
+  const sheets = $$('.sheet');
+  const ids = sheets.map((s) => s.dataset.sheet);
+  sheets.forEach((s, i) => { s.style.zIndex = String(sheets.length - i); });
+  const pages = sheets.map(() => ({ started: false, done: false }));
+  let at = 0;
+  let turning = false;
+
+  const sectionOf = (sheet) => sheet.querySelector('.sheet-body > section, .sheet-body > footer');
+  async function draw(i) {
+    const p = pages[i];
+    if (p.started) return;
+    p.started = true;
+    hurry = false;
+    const sheet = sheets[i];
+    const s = sectionOf(sheet);
+    if (reduced) { finishStatic(sheet); }
+    else if (s.classList.contains('hero')) await hero(s);
+    else {
+      await heading(s);
+      const body = sections[s.id] || ((x) => printed($$('[data-fade]', x)));
+      await body(s);
+    }
+    const teaser = sheet.querySelector('.teaser [data-write]');
+    if (teaser && !reduced) { await wait(0.2 * pace()); await write(teaser); }
+    p.done = true;
+    hurry = false;
+    sheet.classList.add('ready');
+  }
+  function finishStatic(sheet) {
+    $$('[data-mark]', sheet).forEach((el) => markFor(el).show());
+  }
+
+  // show only the open page and the one under it
+  function layout() {
+    sheets.forEach((s) => { const el = s.querySelector('.sheet-in'); if (s !== sheets[at]) el.scrollTop = 0; });
+    sheets.forEach((s, i) => {
+      s.classList.toggle('shown', i === at || i === at + 1);
+      gsap.set(s, { rotateY: i < at ? -100 : 0, '--shade': 0 });
+    });
+  }
+
+  function turnTo(target, fast = false) {
+    target = Math.max(0, Math.min(sheets.length - 1, target));
+    if (turning || target === at) return;
+    if (target > at && !pages[at].done && !fast) { hurry = true; return; } // first ask finishes the drawing
+    turning = true;
+    const forward = target > at;
+    const from = at;
+    const sheet = forward ? sheets[from] : sheets[from - 1];
+    if (!forward) sheet.classList.add('shown');
+    sheets[forward ? from + 1 : from].classList.add('shown');
+    const dur = fast ? 0.22 : 0.85;
+    gsap.fromTo(sheet, { rotateY: forward ? 0 : -100, '--shade': forward ? 0 : 0.6 },
+      { rotateY: forward ? -100 : 0, '--shade': forward ? 0.6 : 0, duration: dur, ease: 'power2.inOut',
+        onComplete: () => {
+          at = forward ? from + 1 : from - 1;
+          layout();
+          turning = false;
+          history.replaceState(null, '', at === 0 ? location.pathname : '#' + ids[at]);
+          if (at !== target) turnTo(target, fast);
+          else { sheets[at].querySelector('.sheet-in').scrollTop = 0; draw(at); }
+        } });
+  }
+  const next = () => turnTo(at + 1);
+  const prev = () => turnTo(at - 1);
+
+  // the open page may scroll a little on small screens: it scrolls first, then turns
+  const inner = () => sheets[at].querySelector('.sheet-in');
+  const atEnd = (dir) => {
+    const el = inner();
+    return dir > 0 ? el.scrollTop + el.clientHeight >= el.scrollHeight - 2 : el.scrollTop <= 1;
+  };
+
+  let acc = 0;
+  let quietUntil = 0;
+  window.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // sideways strips
+    const dir = Math.sign(e.deltaY);
+    if (!atEnd(dir)) { acc = 0; return; }
+    e.preventDefault();
+    const now = performance.now();
+    if (turning || now < quietUntil) return;
+    acc += e.deltaY;
+    if (Math.abs(acc) > 60) { acc = 0; quietUntil = now + 700; dir > 0 ? next() : prev(); }
+  }, { passive: false });
+
+  let sx = 0, sy = 0, edgeDown = false, edgeUp = false;
+  window.addEventListener('touchstart', (e) => {
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    edgeDown = atEnd(1); edgeUp = atEnd(-1);
+  }, { passive: true });
+  window.addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0];
+    const dx = sx - t.clientX, dy = sy - t.clientY;
+    if (Math.abs(dy) < 50 || Math.abs(dy) < Math.abs(dx) * 1.2) return; // taps and sideways swipes stay on the page
+    if (dy > 0 && edgeDown) next();
+    if (dy < 0 && edgeUp) prev();
+  }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key) && atEnd(1)) { e.preventDefault(); next(); }
+    if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key) && atEnd(-1)) { e.preventDefault(); prev(); }
+  });
+  $$('[data-turn]').forEach((b) => b.addEventListener('click', next));
+  // clicking anywhere on a page that is still drawing finishes it
+  document.getElementById('book').addEventListener('click', (e) => { if (!pages[at].done && !e.target.closest('a,button')) hurry = true; });
+
+  // the nav is the contents page: it flips straight to a page
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const i = ids.indexOf(a.getAttribute('href').slice(1));
+    if (i < 0) return;
+    e.preventDefault();
+    turnTo(i, true);
+  });
+
+  window.addEventListener('hashchange', () => { const i = ids.indexOf(location.hash.slice(1)); turnTo(i < 0 ? 0 : i, true); });
+
+  if (!reduced) arm();
+  const startAt = Math.max(0, ids.indexOf(location.hash.slice(1)));
+  at = startAt;
+  layout();
+  const top = () => { sheets[at].querySelector('.sheet-in').scrollTop = 0; document.querySelector('.page').scrollTop = 0; window.scrollTo(0, 0); };
+  top();
+  requestAnimationFrame(top);
+  setTimeout(top, 120);
+  draw(at);
+}
+
+const start = () => { (document.getElementById('book') ? initBook : init)(); loadDispatch(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
 else start();
