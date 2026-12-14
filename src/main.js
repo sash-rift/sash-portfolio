@@ -234,8 +234,10 @@ const sections = {
   },
 
   async 'say-hi'(s) {
-    await printed($$('p[data-fade]', s));
+    await printed($$('.hi-main p[data-fade]', s));
     await printed($$('.hi-links a', s), 0.08);
+    await wait(0.4 * pace());
+    await printed($$('.closing [data-fade]', s), 0.3);
   },
 
   async essay(s) {
@@ -513,7 +515,7 @@ function initBook() {
   }
 
   // page dots and the back corner
-  const names = sheets.map((s) => (s.dataset.sheet === 'cover' ? 'cover' : (sectionOf(s).dataset.run || s.dataset.sheet).replace(/^p\. \d+ · /, '')));
+  const names = sheets.map((s) => (s.dataset.sheet === 'cover' ? 'cover' : (sectionOf(s).dataset.run || s.dataset.sheet)));
   const dots = document.querySelector('.dots');
   const back = document.querySelector('.back-turn');
   sheets.forEach((s, i) => {
@@ -527,9 +529,12 @@ function initBook() {
     dots.appendChild(b);
   });
   back.addEventListener('click', () => turnTo(at - 1));
+  $$('[data-goto]').forEach((b) => b.addEventListener('click', () => turnTo(Number(b.dataset.goto), true)));
+  const pager = document.querySelector('.pager');
   function markPage() {
     [...dots.children].forEach((d, i) => (i === at ? d.setAttribute('aria-current', 'page') : d.removeAttribute('aria-current')));
     back.hidden = at === 0;
+    pager.classList.toggle('on-cover', at === 0);
     drawStack();
   }
 
