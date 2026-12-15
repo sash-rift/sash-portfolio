@@ -657,3 +657,9 @@ html.bookmode{--edge-l:44px;--edge-r:22px}
   .bookmode #say-hi .hi-links{font-size:18px}
   .bookmode #say-hi .closing p{font-size:16px!important}
 }
+
+/* phones: no page dots, just "back"; the forward arrow is always on the next-page line */
+@media (max-width:760px){
+  .pager .dots{display:none}
+  .bookmode .teaser .turn-arrow{opacity:1}
+}
