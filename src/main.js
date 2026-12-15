@@ -586,7 +586,13 @@ function initBook() {
     const dur = fast ? 0.22 : 0.85;
     gsap.fromTo(sheet, { ...(forward ? flat : turned()), '--shade': forward ? 0 : 0.6 },
       { ...(forward ? turned() : flat), '--shade': forward ? 0.6 : 0, duration: dur, ease: 'power2.inOut',
+        // past 90 degrees we see the back of the sheet: hide its contents so nothing reads mirrored
+        onUpdate: () => {
+          const a = Math.abs(gsap.getProperty(sheet, phone() ? 'rotateX' : 'rotateY'));
+          sheet.querySelector('.sheet-in').style.visibility = a > 90 ? 'hidden' : '';
+        },
         onComplete: () => {
+          sheet.querySelector('.sheet-in').style.visibility = '';
           at = forward ? from + 1 : from - 1;
           layout();
           turning = false;
