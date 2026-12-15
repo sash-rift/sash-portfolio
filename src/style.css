@@ -713,3 +713,7 @@ html.bookmode{--edge-l:44px;--edge-r:22px}
   .bookmode .photo{width:92px;margin-top:20px}
   .bookmode .this-week{margin-top:16px}
 }
+/* small phones: each Dispatch subline keeps to one line */
+@media (max-width:760px) and (max-height:640px){
+  .bookmode #dispatch .why{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+}

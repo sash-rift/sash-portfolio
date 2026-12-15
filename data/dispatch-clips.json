@@ -1,0 +1,26 @@
+{
+  "_about": "How each Dispatch clipping is shown, keyed by the essay's Substack slug. title = how it's written on the page (optional, else the Substack title), img = the cover file in public/dispatch. The line under each clipping is the essay's Substack subtitle.",
+  "one-brain-many-agents": {
+    "title": "One Brain, Many Agents",
+    "img": "one-brain.jpg"
+  },
+  "48-hours-with-omarchy-my-first-linux": {
+    "title": "48 Hours With Omarchy, My First Linux",
+    "img": "omarchy.jpg"
+  },
+  "the-knowledge-you-never-had-to-explain": {
+    "title": "The Knowledge You Never Had to Explain",
+    "img": "knowledge.jpg"
+  },
+  "how-i-built-a-2-agent-software-factory": {
+    "title": "How I Built a 2-Agent Software Factory",
+    "img": "factory.jpg"
+  },
+  "pop-it-like-its-1999": {
+    "title": "Pop It Like It’s 1999",
+    "img": "1999.jpg"
+  },
+  "how-to-prepare-your-organization": {
+    "img": "how-to-prepare-your-organization.jpg"
+  }
+}

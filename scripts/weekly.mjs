@@ -2,7 +2,8 @@
 //   Dispatch list: slot 1 = newest Thursday essay, slots 2-5 = the four most-liked others.
 //   Cover card: latest Dispatch and latest SkillsTV episode (the live site also refreshes these hourly).
 //   Course sticky: the cohort running now, or the next one, from the Maven page.
-// Writes index.html in place and a plain summary for the pull request. Never writes a handwritten note.
+// Writes index.html in place and a plain summary for the pull request.
+// The line under each clipping is the essay's own Substack subtitle.
 import { readFile, writeFile, access } from 'node:fs/promises';
 import { dispatchEssays, skillstvLatest, courseCohorts, courseStatus } from '../lib/feeds.js';
 
@@ -12,12 +13,11 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const exists = (p) => access(p).then(() => true, () => false);
 const now = new Date(process.env.WEEKLY_NOW || Date.now());
 
-const notesFile = at('data/dispatch-notes.json');
+const notesFile = at('data/dispatch-clips.json');
 const notes = JSON.parse(await readFile(notesFile, 'utf8'));
 let html = await readFile(at('index.html'), 'utf8');
 const before = html;
 const summary = [];
-const asks = [];
 
 function swap(name, inner) {
   const re = new RegExp(`(<!-- weekly:${name} -->)[\\s\\S]*?(<!-- /weekly:${name} -->)`);
@@ -34,7 +34,6 @@ const top = essays
   .sort((a, b) => b.likes - a.likes || new Date(b.date) - new Date(a.date))
   .slice(0, 4);
 const picks = [newest, ...top];
-const fresh = (now - new Date(newest.date)) / 864e5 <= 8;
 
 const oldSlugs = [...blockOf('dispatch').matchAll(/substack\.com\/p\/([^"]+)"/g)].map((m) => m[1]);
 const lis = [];
@@ -50,9 +49,7 @@ for (const [i, e] of picks.entries()) {
       summary.push(`- Saved the cover for "${e.title}".`);
     }
   }
-  let note = n.note || '';
-  if (i === 0) note = fresh ? 'new this week' : note || 'the latest one';
-  else if (!note) asks.push(e);
+  const note = e.subtitle || '';
   const title = n.title || e.title;
   lis.push(`<li class="clip" data-fade><a href="${esc(e.url)}"><span class="print"><img src="/dispatch/${esc(n.img)}" alt="" loading="lazy"></span><span class="d">${esc(e.day)}</span><span class="t">${esc(title)}</span></a><span class="why hand">${esc(note)}</span></li>`);
 }
@@ -95,10 +92,6 @@ try {
 }
 
 /* ---------- write ---------- */
-if (asks.length) {
-  summary.push('', '**Needs a note from you** (the handwritten line under the clipping). Add it in `data/dispatch-notes.json` on this branch, or reply with it:');
-  for (const e of asks) summary.push(`- ${e.title}: ${e.url}`);
-}
 const changed = html !== before;
 if (changed) {
   await writeFile(at('index.html'), html);
