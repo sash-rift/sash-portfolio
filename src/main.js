@@ -174,13 +174,11 @@ const sections = {
     }
     await printed($$('.music', s));
     await wait(0.3 * pace());
-    // then the pen goes back over it: cross off, tick, note what it became
+    // then the pen goes back over it: tick, and note what it became
     for (const li of rows) {
       const item = li.querySelector('.item .t') || li.querySelector('.item');
       const became = li.querySelector('.became');
       if (li.hasAttribute('data-done')) {
-        annotate(item, { type: 'strike-through', color: INK, strokeWidth: 2.4, animationDuration: 220 * pace(), iterations: 1, multiline: true }).show();
-        await wait(0.2 * pace());
         await drawPaths($$('.check path', li), 0.15);
       } else if (li.hasAttribute('data-nope')) {
         annotate(item, { type: 'crossed-off', color: INK, strokeWidth: 2.2, animationDuration: 420 * pace(), iterations: 2 }).show();
@@ -417,7 +415,6 @@ function init() {
   toggles();
   if (reduced) {
     $$('[data-mark]').forEach((el) => markFor(el).show());
-    $$('[data-done] .item .t').forEach((el) => annotate(el, { type: 'strike-through', color: INK, animate: false }).show());
     $$('[data-nope] .item .t').forEach((el) => annotate(el, { type: 'crossed-off', color: INK, animate: false }).show());
     return;
   }

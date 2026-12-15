@@ -272,10 +272,12 @@ html.bookmode{--edge-l:44px;--edge-r:22px}
   /* phones: a top-bound pad that flips up */
   html.bookmode{--edge-l:0px;--edge-r:0px}
   .book{perspective-origin:50% 30px}
-  .sheet,.stack{top:30px;bottom:14px;left:0;right:0}
+  .sheet,.stack{top:30px;bottom:0;left:0;right:0}
+  /* no stack of page edges along the bottom on phones: the space goes to the page */
+  .stack{box-shadow:none!important}
   .sheet{transform-origin:50% 0;box-shadow:inset 0 10px 12px -10px rgba(40,35,25,.28)}
   .coil{left:0;right:0;top:0;bottom:auto;width:auto;height:56px;background:url('/coil-top.svg') 8px 0/26px 56px repeat-x}
-  .pager{bottom:20px}
+  .pager{bottom:12px}
   .back-turn{left:12px;font-size:21px}
   .dots{gap:2px}
   .dot{width:24px}
@@ -440,7 +442,7 @@ html.bookmode{--edge-l:44px;--edge-r:22px}
 /* ===== phones: every page fits one screen, like a notepad page ===== */
 .rung-switch,.music-why{display:none}
 @media (max-width:760px){
-  .bookmode .sheet-body{padding-top:86px;padding-bottom:58px}
+  .bookmode .sheet-body{padding-top:86px;padding-bottom:54px}
   .bookmode section{margin-top:10px}
   .bookmode h2{font-size:36px}
   .bookmode .sub{font-size:18px}
@@ -560,7 +562,7 @@ html.bookmode{--edge-l:44px;--edge-r:22px}
   /* rabbit holes */
   .bookmode #rabbit-holes .sec-head h2{font-size:30px}
   .bookmode #rabbit-holes .sub{font-size:15px}
-  .bookmode #rabbit-holes .paper.lined{padding:6px 12px 4px;margin-top:8px}
+  .bookmode #rabbit-holes .paper.lined{padding:5px 12px 2px;margin-top:6px}
   .bookmode #rabbit-holes .list-head{font-size:17px}
   .bookmode #rabbit-holes .todo li{padding:1px 0 2px;grid-template-columns:21px 1fr 17px;column-gap:8px}
   .bookmode #rabbit-holes .num{width:20px;height:20px;flex-basis:20px;font-size:12.5px}
@@ -572,7 +574,7 @@ html.bookmode{--edge-l:44px;--edge-r:22px}
 
   /* workbench: two rows of notes, four in view, swipe for the rest */
   .bookmode #workbench .key{font-size:16px;margin-top:6px;gap:4px 8px}
-  .bookmode .board{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-template-rows:auto auto;grid-auto-columns:158px;gap:18px 14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px -20px 0;padding:14px 20px 14px;align-items:start}
+  .bookmode .board{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-template-rows:auto auto;grid-auto-columns:158px;gap:16px 14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px -20px 0;padding:14px 20px 6px;align-items:start}
   .bookmode .board .sticky{flex:none;scroll-snap-align:start}
   .bookmode .board .np{padding:16px 11px 11px;min-height:0}
   .bookmode .board .sticky .p-name{font-size:20px;line-height:1.05}
@@ -586,23 +588,23 @@ html.bookmode{--edge-l:44px;--edge-r:22px}
   /* the ladder */
   .bookmode #ladder .panel .pg{display:none}
   .bookmode #ladder .rung-switch{margin-top:8px}
-  .bookmode #ladder .panel{padding:6px 12px}
+  .bookmode #ladder .panel{padding:4px 12px}
   .bookmode #ladder .panels{margin-top:6px}
-  .bookmode #ladder .aside{font-size:15.5px;margin-top:8px}
+  .bookmode #ladder .aside{font-size:15px;line-height:1.25;margin-top:8px}
   .bookmode #ladder .handoff{font-size:14px}
   .bookmode #ladder .panel p{font-size:13.5px;line-height:1.32}
 
   /* building now */
-  .bookmode .diagram.d-tall{max-height:178px}
+  .bookmode .diagram.d-tall{max-height:166px}
   .bookmode .dyn-cap{font-size:15px}
 
   /* say hi: bigger, it has the room */
-  .bookmode #say-hi{grid-template-columns:124px 1fr;row-gap:16px}
+  .bookmode #say-hi{grid-template-columns:124px 1fr;row-gap:13px}
   .bookmode #say-hi .polaroid{width:124px}
   .bookmode #say-hi .big2{font-size:40px}
   .bookmode #say-hi .hi-main p{font-size:15.5px}
   .bookmode #say-hi .talk .list-head{font-size:21px}
-  .bookmode #say-hi .talk li{padding:7px 0;font-size:17.5px}
+  .bookmode #say-hi .talk li{padding:6px 0;font-size:17.5px}
   .bookmode #say-hi .talk li::before{flex-basis:25px;width:25px;height:25px;font-size:15px}
   .bookmode #say-hi .hi-links{font-size:23px}
   .bookmode #say-hi .closing p{font-size:19px!important}
