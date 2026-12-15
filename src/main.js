@@ -229,12 +229,13 @@ const sections = {
   },
 
   async dispatch(s) {
-    await printed($$('li', s), 0.1);
-    await printed($$('.more', s));
+    await printed($$('.clip', s), 0.12);
+    await printed($$('.newest:not([hidden]), .more', s), 0.1);
   },
 
   async 'say-hi'(s) {
     await printed($$('.hi-main p[data-fade]', s));
+    await printed($$('.talk [data-fade]', s), 0.12);
     await printed($$('.hi-links a', s), 0.08);
     await wait(0.4 * pace());
     await printed($$('.closing [data-fade]', s), 0.3);
@@ -465,23 +466,21 @@ function init() {
 
 /* ---------- latest Dispatch essays, refreshed from the feed when it can be ---------- */
 async function loadDispatch() {
-  const ul = document.getElementById('dispatch-list');
-  if (!ul) return;
+  const line = document.getElementById('dispatch-newest');
+  if (!line) return;
   try {
     const res = await fetch('/api/dispatch');
     if (!res.ok) return;
     const posts = await res.json();
-    if (!Array.isArray(posts) || posts.length === 0) return;
-    const lis = $$('li', ul);
-    posts.forEach((p, i) => {
-      const li = lis[i];
-      if (!li) return;
-      li.querySelector('.d').textContent = p.date;
-      const a = li.querySelector('a');
-      a.textContent = p.title;
-      a.href = p.url;
-    });
-  } catch { /* the static list stays */ }
+    if (!Array.isArray(posts)) return;
+    const picked = new Set($$('.clip a').map((a) => a.getAttribute('href')));
+    const p = posts.find((x) => !picked.has(x.url) && !/^thank you/i.test(x.title));
+    if (!p) return;
+    const a = line.querySelector('a');
+    a.textContent = p.title;
+    a.href = p.url;
+    line.hidden = false;
+  } catch { /* no newest line */ }
 }
 
 /* ---------- the sketchbook: one page at a time, each drawn fully before it turns ---------- */

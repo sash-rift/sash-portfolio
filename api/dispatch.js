@@ -18,7 +18,7 @@ export default async function handler() {
       }))
       // Thursday essays are Sash's own; Sunday is the news edition.
       .filter((p) => p.author === 'Sash Mohapatra' && p.date.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' }) === 'Thu')
-      .slice(0, 3)
+      .slice(0, 5)
       .map((p) => ({ title: p.title, url: p.url, date: p.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }) }));
     return new Response(JSON.stringify(posts), {
       headers: { 'content-type': 'application/json', 'cache-control': 's-maxage=3600, stale-while-revalidate=86400' },
