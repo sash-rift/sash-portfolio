@@ -234,6 +234,7 @@ const sections = {
   },
 
   async 'say-hi'(s) {
+    await printed($$('.polaroid', s));
     await printed($$('.hi-main p[data-fade]', s));
     await printed($$('.talk [data-fade]', s), 0.12);
     await printed($$('.hi-links a', s), 0.08);
