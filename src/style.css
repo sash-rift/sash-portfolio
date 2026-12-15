@@ -409,3 +409,30 @@ html.bookmode{--edge-l:44px;--edge-r:22px}
   .bookmode #say-hi > :not(.polaroid){grid-column:2}
 }
 .nw{white-space:nowrap}
+
+/* phones: the two thoughts cards stack in one column, sized to fit the page */
+@media (max-width:760px){
+  .bookmode #thoughts .cards{display:flex;flex-direction:column;overflow:visible;gap:18px;margin:14px 0 0;padding:0}
+  .bookmode #thoughts .cards > *{flex:none}
+  .bookmode #thoughts .scrap{padding:18px 20px 16px}
+  .bookmode #thoughts .scrap > .pg{font-size:15px}
+  .bookmode #thoughts .card-title{font-size:30px}
+  .bookmode #thoughts .tags{gap:2px 10px;margin-top:6px;font-size:19px}
+  .bookmode #thoughts .card-body{margin-top:8px;font-size:15px;line-height:1.45}
+  .bookmode #thoughts .read{margin-top:8px;font-size:19px}
+  .bookmode [data-sheet="thoughts"] .swipe{display:none}
+  .bookmode [data-sheet="thoughts"] .teaser{margin-top:12px;font-size:19px}
+  .bookmode #thoughts .cards{gap:14px;margin-top:10px}
+}
+/* short phones (iPhone SE and similar): tighter still */
+@media (max-width:760px) and (max-height:760px){
+  .bookmode #thoughts .sec-head h2{font-size:34px}
+  .bookmode #thoughts .scrap{padding:12px 16px 10px}
+  .bookmode #thoughts .scrap > .pg{display:none}
+  .bookmode #thoughts .card-title{font-size:25px}
+  .bookmode #thoughts .tags{font-size:17px;margin-top:2px}
+  .bookmode #thoughts .card-body{font-size:13.5px;line-height:1.4;margin-top:4px}
+  .bookmode #thoughts .read{font-size:17px;margin-top:4px}
+  .bookmode #thoughts .cards{gap:10px;margin-top:6px}
+  .bookmode [data-sheet="thoughts"] .teaser{margin-top:6px;font-size:17px}
+}
