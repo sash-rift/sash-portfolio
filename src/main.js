@@ -397,8 +397,24 @@ function menu() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); btn.focus(); } });
 }
 
+/* phones: the ladder's person/team switch, and the music note behind a tap */
+function toggles() {
+  document.querySelectorAll('.rung-switch button').forEach((b) => b.addEventListener('click', () => {
+    b.closest('section').classList.toggle('team', b.dataset.who === 'team');
+    b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  const why = document.querySelector('.music-why');
+  if (why) {
+    const li = why.closest('li');
+    const set = (open) => { li.classList.toggle('show-music', open); why.setAttribute('aria-expanded', String(open)); why.textContent = open ? 'close ↑' : 'why? ↓'; };
+    why.addEventListener('click', (e) => { e.stopPropagation(); set(!li.classList.contains('show-music')); });
+    document.addEventListener('click', (e) => { if (!li.contains(e.target)) set(false); });
+  }
+}
+
 function init() {
   menu();
+  toggles();
   if (reduced) {
     $$('[data-mark]').forEach((el) => markFor(el).show());
     $$('[data-done] .item .t').forEach((el) => annotate(el, { type: 'strike-through', color: INK, animate: false }).show());
@@ -489,6 +505,7 @@ function initBook() {
   book = true;
   document.documentElement.classList.add('bookmode');
   menu();
+  toggles();
   const sheets = $$('.sheet');
   const ids = sheets.map((s) => s.dataset.sheet);
   sheets.forEach((s, i) => { s.style.zIndex = String(sheets.length - i); });
