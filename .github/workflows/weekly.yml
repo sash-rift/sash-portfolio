@@ -1,0 +1,37 @@
+# Friday watcher: refreshes the Dispatch list, the cover card and the course sticky,
+# then opens a pull request. Vercel builds a preview for it; nothing is live until Sash merges.
+name: weekly update
+on:
+  schedule:
+    - cron: '0 13 * * 5'   # Fridays, 8 AM New York (9 AM in summer)
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: weekly-update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the feeds and update the page
+        env:
+          SUMMARY_FILE: ${{ runner.temp }}/summary.md
+        run: node scripts/weekly.mjs
+      - name: Open a pull request if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then echo "Nothing changed this week."; exit 0; fi
+          branch="weekly/$(date -u +%Y-%m-%d)"
+          git config user.name "weekly-update"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "Weekly update $(date -u +%b\ %d): Dispatch, SkillsTV, course"
+          git push -f origin "$branch"
+          gh pr view "$branch" >/dev/null 2>&1 || gh pr create --base main --head "$branch" \
+            --title "Weekly update, $(date -u +%b\ %d)" --body-file "${{ runner.temp }}/summary.md" --assignee sash-rift

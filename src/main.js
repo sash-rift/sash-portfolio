@@ -228,7 +228,7 @@ const sections = {
 
   async dispatch(s) {
     await printed($$('.clip', s), 0.12);
-    await printed($$('.newest:not([hidden]), .more', s), 0.1);
+    await printed($$('.more', s), 0.1);
   },
 
   async 'say-hi'(s) {
@@ -478,23 +478,32 @@ function init() {
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }
 
-/* ---------- latest Dispatch essays, refreshed from the feed when it can be ---------- */
-async function loadDispatch() {
-  const line = document.getElementById('dispatch-newest');
-  if (!line) return;
+/* ---------- this week: latest Dispatch, latest SkillsTV, course status, refreshed live ---------- */
+async function loadThisWeek() {
   try {
-    const res = await fetch('/api/dispatch');
+    const res = await fetch('/api/this-week/');
     if (!res.ok) return;
-    const posts = await res.json();
-    if (!Array.isArray(posts)) return;
-    const picked = new Set($$('.clip a').map((a) => a.getAttribute('href')));
-    const p = posts.find((x) => !picked.has(x.url) && !/^thank you/i.test(x.title));
-    if (!p) return;
-    const a = line.querySelector('a');
-    a.textContent = p.title;
-    a.href = p.url;
-    line.hidden = false;
-  } catch { /* no newest line */ }
+    const { dispatch, skillstv, course } = await res.json();
+    const line = (k, url, label, title) => {
+      const a = document.querySelector(`.tw-line[data-tw="${k}"]`);
+      if (!a || !url) return;
+      a.href = url;
+      if (label) a.querySelector('.tw-k').textContent = label;
+      a.querySelector('.tw-t').textContent = title;
+    };
+    if (dispatch) {
+      // use the page's own wording for an essay that's already clipped on the Dispatch page
+      const clip = $$('.clip a').find((a) => a.href === dispatch.url);
+      line('dispatch', dispatch.url, null, clip ? clip.querySelector('.t').textContent : dispatch.title);
+    }
+    if (skillstv) line('skillstv', skillstv.url, `latest on SkillsTV · ep. ${skillstv.number}`, skillstv.title);
+    if (course) {
+      const st = document.querySelector('[data-course-status]');
+      if (st) st.textContent = course.label;
+      const wk = document.querySelector('[data-course-weeks]');
+      if (wk && course.weeks) wk.textContent = course.weeks;
+    }
+  } catch { /* the page keeps what the Friday update wrote */ }
 }
 
 /* ---------- the sketchbook: one page at a time, each drawn fully before it turns ---------- */
@@ -682,6 +691,6 @@ function initBook() {
   draw(at);
 }
 
-const start = () => { (document.getElementById('book') ? initBook : init)(); loadDispatch(); };
+const start = () => { (document.getElementById('book') ? initBook : init)(); loadThisWeek(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
 else start();
