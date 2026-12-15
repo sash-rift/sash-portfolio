@@ -663,3 +663,11 @@ html.bookmode{--edge-l:44px;--edge-r:22px}
   .pager .dots{display:none}
   .bookmode .teaser .turn-arrow{opacity:1}
 }
+/* phones: Dispatch shows the five picks only; the "newest" line stays on desktop */
+@media (max-width:760px){
+  .bookmode #dispatch .newest{display:none!important}
+}
+@media (max-width:760px){
+  .bookmode .clips{gap:9px}
+  .bookmode #dispatch .more{margin-top:8px}
+}
