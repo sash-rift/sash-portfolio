@@ -500,8 +500,6 @@ async function loadThisWeek() {
     if (course) {
       const st = document.querySelector('[data-course-status]');
       if (st) st.textContent = course.label;
-      const wk = document.querySelector('[data-course-weeks]');
-      if (wk && course.weeks) wk.textContent = course.weeks;
     }
   } catch { /* the page keeps what the Friday update wrote */ }
 }

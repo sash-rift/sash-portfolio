@@ -104,7 +104,6 @@ try {
   const st = courseStatus(await getCohorts(), now);
   const oldStatus = (html.match(/data-course-status>([^<]*)</) || [])[1];
   html = html.replace(/(data-course-status>)[^<]*(<)/, `$1${esc(st.label)}$2`);
-  if (st.weeks) html = html.replace(/(data-course-weeks>)[^<]*(<)/, `$1${st.weeks}$2`);
   if (oldStatus !== st.label) summary.push('', `**Course sticky:** "${oldStatus}" becomes "${st.label}".`);
 } catch (err) {
   summary.push(`- Maven didn't answer (${err.message}); the course sticky is unchanged.`);
