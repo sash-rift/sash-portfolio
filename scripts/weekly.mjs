@@ -13,6 +13,25 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const exists = (p) => access(p).then(() => true, () => false);
 const now = new Date(process.env.WEEKLY_NOW || Date.now());
 
+// FEEDS_URL (the site's /api/feeds/) is set on GitHub, where Substack refuses direct calls.
+const VIA = process.env.FEEDS_URL;
+let site;
+async function fromSite(key) {
+  if (!site) {
+    const res = await fetch(VIA);
+    if (!res.ok) throw new Error(`site feeds ${res.status}`);
+    site = await res.json();
+  }
+  if (!site[key]) throw new Error(site.errors?.[key] || `site feeds: no ${key}`);
+  return site[key];
+}
+const getEssays = VIA ? () => fromSite('essays') : dispatchEssays;
+const getEpisode = VIA ? () => fromSite('skillstv') : skillstvLatest;
+const getCohorts = VIA ? () => fromSite('cohorts') : courseCohorts;
+const coverSrc = (url) => VIA
+  ? `${VIA}?cover=${encodeURIComponent(url)}`
+  : `https://substackcdn.com/image/fetch/w_560,h_237,c_fill,f_jpg,q_80/${encodeURIComponent(url)}`;
+
 const notesFile = at('data/dispatch-clips.json');
 const notes = JSON.parse(await readFile(notesFile, 'utf8'));
 let html = await readFile(at('index.html'), 'utf8');
@@ -27,7 +46,7 @@ function swap(name, inner) {
 const blockOf = (name) => (html.match(new RegExp(`<!-- weekly:${name} -->([\\s\\S]*?)<!-- /weekly:${name} -->`)) || [])[1] || '';
 
 /* ---------- Dispatch list ---------- */
-const essays = await dispatchEssays();
+const essays = await getEssays();
 const newest = essays[0];
 const top = essays
   .filter((e) => e.slug !== newest.slug)
@@ -42,7 +61,7 @@ for (const [i, e] of picks.entries()) {
   if (!n.img) n.img = `${e.slug.slice(0, 40)}.jpg`;
   const img = at(`public/dispatch/${n.img}`);
   if (!(await exists(img)) && e.cover) {
-    const src = `https://substackcdn.com/image/fetch/w_560,h_237,c_fill,f_jpg,q_80/${encodeURIComponent(e.cover)}`;
+    const src = coverSrc(e.cover);
     const res = await fetch(src);
     if (res.ok) {
       await writeFile(img, Buffer.from(await res.arrayBuffer()));
@@ -69,7 +88,7 @@ const parts = [];
 const dTitle = notes[newest.slug]?.title || newest.title;
 parts.push(`<a class="tw-line" data-tw="dispatch" href="${esc(newest.url)}"><span class="tw-k hand">latest Dispatch</span><span class="tw-t">${esc(dTitle)}</span></a>`);
 try {
-  const ep = await skillstvLatest();
+  const ep = await getEpisode();
   parts.push(`<a class="tw-line" data-tw="skillstv" href="${esc(ep.url)}"><span class="tw-k hand">latest on SkillsTV · ep. ${esc(ep.number)}</span><span class="tw-t">${esc(ep.title)}</span></a>`);
 } catch (err) {
   const keep = blockOf('this-week').match(/<a class="tw-line" data-tw="skillstv"[\s\S]*?<\/a>/);
@@ -82,7 +101,7 @@ if (oldCard !== parts.join('\n')) summary.push('', '**Cover card** now shows:', 
 
 /* ---------- course sticky ---------- */
 try {
-  const st = courseStatus(await courseCohorts(), now);
+  const st = courseStatus(await getCohorts(), now);
   const oldStatus = (html.match(/data-course-status>([^<]*)</) || [])[1];
   html = html.replace(/(data-course-status>)[^<]*(<)/, `$1${esc(st.label)}$2`);
   if (st.weeks) html = html.replace(/(data-course-weeks>)[^<]*(<)/, `$1${st.weeks}$2`);

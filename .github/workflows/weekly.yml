@@ -20,6 +20,7 @@ jobs:
       - name: Read the feeds and update the page
         env:
           SUMMARY_FILE: ${{ runner.temp }}/summary.md
+          FEEDS_URL: https://www.buildwithsash.com/api/feeds/
         run: node scripts/weekly.mjs
       - name: Open a pull request if anything changed
         env:
