@@ -717,3 +717,13 @@ html.bookmode{--edge-l:44px;--edge-r:22px}
 @media (max-width:760px) and (max-height:640px){
   .bookmode #dispatch .why{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 }
+
+/* cover photo: the keynote caption is longer, so it sits on one line on desktop and two under the photo on phones */
+.photo figcaption{font-size:27px;bottom:12px}
+@media (max-width:760px){
+  .bookmode .photo{padding-bottom:0}
+  .bookmode .photo figcaption{position:static;font-size:15px;line-height:1.05;padding:5px 0 7px;text-wrap:balance}
+}
+@media (max-width:760px) and (max-height:640px){
+  .bookmode .photo figcaption{font-size:13px;padding:4px 0 5px}
+}
